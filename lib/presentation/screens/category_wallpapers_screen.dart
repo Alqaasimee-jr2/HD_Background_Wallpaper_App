@@ -1,7 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import '../../domain/models/wallpaper_item.dart';
+import '../../domain/models/wallpaper_settings_models.dart';
 import '../state/wallpaper_controller.dart';
+import '../state/wallpaper_settings_controller.dart';
 import '../widgets/wallpaper_card.dart';
+import '../widgets/back_to_top_fab.dart';
 import 'wallpaper_detail_screen.dart';
 import '../../data/services/wallpaper_catalog_service.dart';
 
@@ -10,10 +13,12 @@ class CategoryWallpapersScreen extends StatefulWidget {
     super.key,
     required this.category,
     required this.controller,
+    this.settingsController,
   });
 
   final String category;
   final WallpaperController controller;
+  final WallpaperSettingsController? settingsController;
 
   @override
   State<CategoryWallpapersScreen> createState() => _CategoryWallpapersScreenState();
@@ -24,7 +29,6 @@ class _CategoryWallpapersScreenState extends State<CategoryWallpapersScreen> {
   final ScrollController _scrollController = ScrollController();
   late List<WallpaperItem> _wallpapers;
   late List<WallpaperItem> _filteredWallpapers;
-  bool _showBackToTop = false;
 
   @override
   void initState() {
@@ -33,14 +37,6 @@ class _CategoryWallpapersScreenState extends State<CategoryWallpapersScreen> {
         .where((item) => item.category == widget.category)
         .toList();
     _filteredWallpapers = List.from(_wallpapers);
-
-    _scrollController.addListener(() {
-      if (_scrollController.offset > 400 && !_showBackToTop) {
-        setState(() => _showBackToTop = true);
-      } else if (_scrollController.offset <= 400 && _showBackToTop) {
-        setState(() => _showBackToTop = false);
-      }
-    });
   }
 
   @override
@@ -48,14 +44,6 @@ class _CategoryWallpapersScreenState extends State<CategoryWallpapersScreen> {
     _searchTextController.dispose();
     _scrollController.dispose();
     super.dispose();
-  }
-
-  void _scrollToTop() {
-    _scrollController.animateTo(
-      0,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOut,
-    );
   }
 
   void _filterWallpapers(String query) {
@@ -75,6 +63,7 @@ class _CategoryWallpapersScreenState extends State<CategoryWallpapersScreen> {
         builder: (_) => WallpaperDetailScreen(
           item: item,
           controller: widget.controller,
+          settingsController: widget.settingsController,
           playlist: _filteredWallpapers,
         ),
       ),
@@ -82,14 +71,26 @@ class _CategoryWallpapersScreenState extends State<CategoryWallpapersScreen> {
   }
 
   int _computeGridColumns(double maxWidth, bool compact) {
-    if (maxWidth >= 1100) return compact ? 6 : 5;
-    if (maxWidth >= 820) return compact ? 5 : 4;
-    if (maxWidth >= 560) return compact ? 4 : 3;
-    return compact ? 3 : 2;
+    final density =
+        widget.settingsController?.gridDensity ?? GridDensity.standard;
+    if (density == GridDensity.spacious) {
+      if (maxWidth >= 1100) return 4;
+      if (maxWidth >= 820) return 3;
+      if (maxWidth >= 560) return 2;
+      return 1;
+    }
+    final isCompactMode = compact || density == GridDensity.compact;
+    if (maxWidth >= 1100) return isCompactMode ? 6 : 5;
+    if (maxWidth >= 820) return isCompactMode ? 5 : 4;
+    if (maxWidth >= 560) return isCompactMode ? 4 : 3;
+    return isCompactMode ? 3 : 2;
   }
+
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final activeAccent = WallpaperImageView.parseHexColor(
       WallpaperCatalogService.accentForCategory(widget.category),
     );
@@ -98,29 +99,39 @@ class _CategoryWallpapersScreenState extends State<CategoryWallpapersScreen> {
       listenable: widget.controller,
       builder: (context, _) {
         return Scaffold(
-          backgroundColor: const Color(0xFF06080D),
-          floatingActionButton: _showBackToTop
-              ? FloatingActionButton(
-                  onPressed: _scrollToTop,
-                  backgroundColor: const Color(0xFF6C63FF),
-                  foregroundColor: Colors.white,
-                  mini: true,
-                  child: const Icon(Icons.arrow_upward_rounded),
-                )
-              : null,
+          backgroundColor: theme.scaffoldBackgroundColor,
+          floatingActionButton: BackToTopFab(
+            scrollController: _scrollController,
+            heroTag: 'category_wallpapers_fab',
+          ),
           appBar: AppBar(
-            backgroundColor: const Color(0xFF06080D),
+            backgroundColor: theme.scaffoldBackgroundColor,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
-            iconTheme: const IconThemeData(color: Colors.white),
-            title: Text(
-              '${widget.category} Wallpapers',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.3,
-              ),
+            iconTheme: IconThemeData(color: isDark ? Colors.white : Colors.black87),
+            title: Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: activeAccent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${widget.category} Wallpapers',
+                    style: TextStyle(
+                      color: isDark ? Colors.white : Colors.black87,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           body: LayoutBuilder(
@@ -133,78 +144,69 @@ class _CategoryWallpapersScreenState extends State<CategoryWallpapersScreen> {
                 slivers: <Widget>[
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           TextField(
                             controller: _searchTextController,
                             onChanged: _filterWallpapers,
-                            style: const TextStyle(color: Colors.white),
+                            style: TextStyle(color: isDark ? Colors.white : Colors.black87),
                             decoration: InputDecoration(
                               hintText: 'Search in ${widget.category}...',
-                              hintStyle: const TextStyle(
-                                color: Color(0xFFA0AAB8),
+                              hintStyle: TextStyle(
+                                color: isDark ? const Color(0xFFA0AAB8) : const Color(0xFF718096),
                                 fontSize: 13,
                               ),
                               prefixIcon: Icon(
                                 Icons.search_rounded,
-                                color: activeAccent,
+                                color: isDark ? const Color(0xFFA0AAB8) : const Color(0xFF718096),
                               ),
                               suffixIcon: _searchTextController.text.isNotEmpty
                                   ? IconButton(
+                                      icon: const Icon(Icons.close_rounded, size: 18),
                                       onPressed: () {
                                         _searchTextController.clear();
                                         _filterWallpapers('');
                                       },
-                                      icon: const Icon(
-                                        Icons.clear_rounded,
-                                        color: Colors.white70,
-                                      ),
                                     )
                                   : null,
                               filled: true,
-                              fillColor: const Color(0xFF111520),
-                              contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                              fillColor: isDark ? const Color(0xFF111520) : Colors.white,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(18),
-                                borderSide: const BorderSide(color: Colors.white12),
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide(
+                                  color: theme.dividerColor.withValues(alpha: 0.1),
+                                ),
                               ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(18),
-                                borderSide: const BorderSide(color: Colors.white12),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(18),
-                                borderSide: BorderSide(color: activeAccent, width: 1.4),
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide(
+                                  color: theme.dividerColor.withValues(alpha: 0.1),
+                                ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 12),
                           Row(
                             children: <Widget>[
-                              Expanded(
-                                child: Text(
-                                  '${_filteredWallpapers.length} results',
-                                  style: TextStyle(
-                                    color: activeAccent,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                              Text(
+                                '${_filteredWallpapers.length} Wallpapers Available',
+                                style: TextStyle(
+                                  color: isDark ? const Color(0xFFA0AAB8) : const Color(0xFF718096),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
+                              const Spacer(),
                               IconButton(
-                                visualDensity: VisualDensity.compact,
-                                tooltip: isCompact ? '2-Column View' : '3-Column Compact View',
+                                tooltip: isCompact ? 'Comfortable view' : 'Compact grid',
                                 onPressed: widget.controller.toggleCompactGrid,
                                 icon: Icon(
-                                  isCompact
-                                      ? Icons.grid_view_rounded
-                                      : Icons.apps_rounded,
-                                  size: 19,
-                                  color: isCompact
-                                      ? const Color(0xFF00E5FF)
-                                      : Colors.white70,
+                                  isCompact ? Icons.view_comfy_alt_outlined : Icons.grid_view_rounded,
+                                  color: isDark ? Colors.white70 : Colors.black87,
+                                  size: 20,
                                 ),
                               ),
                             ],
@@ -217,50 +219,47 @@ class _CategoryWallpapersScreenState extends State<CategoryWallpapersScreen> {
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              const Icon(
-                                Icons.search_off_rounded,
-                                color: Colors.white38,
-                                size: 42,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Icon(
+                              Icons.image_not_supported_outlined,
+                              size: 48,
+                              color: isDark ? const Color(0xFFA0AAB8) : const Color(0xFF718096),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'No wallpapers match your query.',
+                              style: TextStyle(
+                                color: isDark ? const Color(0xFFA0AAB8) : const Color(0xFF718096),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
                               ),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'No wallpapers match your search filter.',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 15,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     )
                   else
                     SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 80),
                       sliver: SliverGrid(
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: cols,
-                          mainAxisSpacing: 14,
-                          crossAxisSpacing: 14,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
                           childAspectRatio: 0.62,
                         ),
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
                             final item = _filteredWallpapers[index];
+                            final isFav = widget.controller.isFavorite(item.id);
+
                             return WallpaperCard(
                               item: item,
-                              compact: isCompact,
-                              isFavorite: widget.controller.isFavorite(item.id),
+                              isFavorite: isFav,
                               onTap: () => _openWallpaperDetail(item),
-                              onToggleFavorite: () =>
-                                  widget.controller.toggleFavorite(item.id),
+                              onToggleFavorite: () => widget.controller.toggleFavorite(item.id),
                             );
                           },
                           childCount: _filteredWallpapers.length,

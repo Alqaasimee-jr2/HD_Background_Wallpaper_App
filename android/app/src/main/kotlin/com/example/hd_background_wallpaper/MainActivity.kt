@@ -2,6 +2,7 @@ package com.example.hd_background_wallpaper
 
 import android.app.WallpaperManager
 import android.content.ContentValues
+import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.os.Environment
@@ -17,6 +18,10 @@ class MainActivity : FlutterActivity() {
     private val channelName = "com.example.hd_background_wallpaper/wallpaper"
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

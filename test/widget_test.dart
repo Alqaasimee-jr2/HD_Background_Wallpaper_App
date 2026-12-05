@@ -12,6 +12,44 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
+  testWidgets(
+    'SplashScreen displays branded glowing aperture and fluidly transitions into HomeShellScreen',
+    (WidgetTester tester) async {
+      final controller = WallpaperController();
+      final themeController = ThemeController();
+
+      await tester.pumpWidget(
+        HDWallpaperStudioApp(
+          controller: controller,
+          themeController: themeController,
+          skipSplashAnimation: false,
+        ),
+      );
+      await tester.pump();
+
+      // Verify branded aperture and typography on initial render
+      expect(find.text('N3R- WALLPAPERS'), findsOneWidget);
+      expect(
+        find.text('Curated Ultra HD & 4K Wallpaper Experience'),
+        findsOneWidget,
+      );
+
+      // Advance through mid-animation
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(find.text('N3R- WALLPAPERS'), findsOneWidget);
+
+      // Advance past 1400ms animation and 400ms transition
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.pumpAndSettle();
+
+      // Verify fluid transition completed into HomeShellScreen
+      expect(find.text('N3R- WALLPAPERS'), findsOneWidget);
+      expect(find.text('Explore'), findsOneWidget);
+      expect(find.text('Cloud 4K'), findsOneWidget);
+      expect(find.text('Collections'), findsOneWidget);
+    },
+  );
+
   testWidgets('HomeShellScreen renders 3 tabs on mobile and adapts to tablet NavigationRail without overflow', (
     WidgetTester tester,
   ) async {
@@ -27,10 +65,11 @@ void main() {
     await tester.pumpWidget(HDWallpaperStudioApp(
       controller: controller,
       themeController: themeController,
+      skipSplashAnimation: true,
     ));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('4K Wallpaper Studio'), findsOneWidget);
+    expect(find.text('N3R- WALLPAPERS'), findsOneWidget);
     expect(find.text('Explore'), findsOneWidget);
     expect(find.text('Cloud 4K'), findsOneWidget);
     expect(find.text('Collections'), findsOneWidget);
@@ -62,9 +101,9 @@ void main() {
       await controller.initialize();
 
       const sampleItem = WallpaperItem(
-        id: 'assets/wallpapers/nature_bg.jpg',
-        title: 'Nature bg',
-        path: 'assets/wallpapers/nature_bg.jpg',
+        id: 'assets/wallpapers/nature__Scenic_Wild_Landscape_087.jpg',
+        title: 'Scenic Wild Landscape',
+        path: 'assets/wallpapers/nature__Scenic_Wild_Landscape_087.jpg',
         category: 'Nature',
         source: WallpaperSource.asset,
         accentColorHex: '#2ECC71',

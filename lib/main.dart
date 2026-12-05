@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'presentation/screens/home_shell_screen.dart';
-import 'presentation/state/wallpaper_controller.dart';
+import 'presentation/screens/splash_screen.dart';
 import 'presentation/state/theme_controller.dart';
+import 'presentation/state/wallpaper_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,8 +16,12 @@ Future<void> main() async {
   );
   final controller = WallpaperController();
   final themeController = ThemeController();
-  await controller.initialize();
-  runApp(HDWallpaperStudioApp(controller: controller, themeController: themeController));
+  runApp(
+    HDWallpaperStudioApp(
+      controller: controller,
+      themeController: themeController,
+    ),
+  );
 }
 
 class HDWallpaperStudioApp extends StatelessWidget {
@@ -25,83 +29,48 @@ class HDWallpaperStudioApp extends StatelessWidget {
     super.key,
     required this.controller,
     required this.themeController,
+    this.settingsController,
+    this.skipSplashAnimation = false,
   });
 
   final WallpaperController controller;
   final ThemeController themeController;
+  final dynamic settingsController;
+  final bool skipSplashAnimation;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: themeController,
       builder: (context, _) {
-        if (!themeController.isInitialized) {
-           return const MaterialApp(
-             home: Scaffold(
-               backgroundColor: Color(0xFF06080D),
-               body: Center(
-                 child: CircularProgressIndicator(color: Color(0xFF6C63FF)),
-               ),
-             ),
-           );
-        }
-        final seedColor = themeController.seedColor;
+        final lightTheme = themeController.buildThemeData(Brightness.light);
+        final darkTheme = themeController.buildThemeData(Brightness.dark);
 
-        final darkScheme = ColorScheme.fromSeed(
-          seedColor: seedColor,
-          brightness: Brightness.dark,
-          primary: seedColor,
-          surface: const Color(0xFF111520),
-        );
+        final isDark = themeController.appThemeMode == AppThemeMode.dark ||
+            themeController.appThemeMode == AppThemeMode.custom ||
+            (themeController.appThemeMode == AppThemeMode.system &&
+                WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark);
 
-        final lightScheme = ColorScheme.fromSeed(
-          seedColor: seedColor,
-          brightness: Brightness.light,
-          primary: seedColor,
-          surface: Colors.white,
+        SystemChrome.setSystemUIOverlayStyle(
+          SystemUiOverlayStyle(
+            statusBarColor: Colors.transparent,
+            statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+            systemNavigationBarColor: isDark ? const Color(0xFF06080D) : const Color(0xFFF0F2F5),
+            systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          ),
         );
 
         return MaterialApp(
-          title: '4K Wallpaper Studio',
+          title: 'N3R- WALLPAPERS',
           debugShowCheckedModeBanner: false,
           themeMode: themeController.themeMode,
-          theme: ThemeData(
-            useMaterial3: true,
-            brightness: Brightness.light,
-            scaffoldBackgroundColor: const Color(0xFFF0F2F5),
-            colorScheme: lightScheme,
-            snackBarTheme: SnackBarThemeData(
-              backgroundColor: const Color(0xFF2D3748),
-              contentTextStyle: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: const BorderSide(color: Colors.black12),
-              ),
-            ),
-          ),
-          darkTheme: ThemeData(
-            useMaterial3: true,
-            brightness: Brightness.dark,
-            scaffoldBackgroundColor: const Color(0xFF06080D),
-            colorScheme: darkScheme,
-            snackBarTheme: SnackBarThemeData(
-              backgroundColor: const Color(0xFF161B28),
-              contentTextStyle: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: const BorderSide(color: Colors.white12),
-              ),
-            ),
-          ),
-          home: HomeShellScreen(
+          theme: lightTheme,
+          darkTheme: darkTheme,
+          home: SplashScreen(
             controller: controller,
             themeController: themeController,
+            settingsController: settingsController,
+            skipAnimation: skipSplashAnimation,
           ),
         );
       },

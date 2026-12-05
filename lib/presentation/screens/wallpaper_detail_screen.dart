@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../domain/models/wallpaper_item.dart';
+import '../../domain/models/wallpaper_settings_models.dart';
 import '../state/wallpaper_controller.dart';
+import '../state/wallpaper_settings_controller.dart';
 import '../widgets/live_mockup_overlays.dart';
 import '../widgets/wallpaper_card.dart';
 import '../widgets/color_filter_layer.dart';
@@ -10,11 +12,13 @@ class WallpaperDetailScreen extends StatefulWidget {
     super.key,
     required this.item,
     required this.controller,
+    this.settingsController,
     this.playlist,
   });
 
   final WallpaperItem item;
   final WallpaperController controller;
+  final WallpaperSettingsController? settingsController;
   final List<WallpaperItem>? playlist;
 
   @override
@@ -56,20 +60,37 @@ class _WallpaperDetailScreenState extends State<WallpaperDetailScreen> {
     final current = _activeItem;
     Navigator.of(context).pop();
     setState(() => _isWorking = true);
-    final success = await widget.controller.applyWallpaper(current, target);
+    final quality =
+        widget.settingsController?.downloadQuality ?? DownloadQuality.high;
+    final success = await widget.controller.applyWallpaper(
+      current,
+      target,
+      quality: quality,
+    );
+    if (!mounted) return;
+    bool autoSaved = false;
+    if (success && (widget.settingsController?.autoSaveToGallery ?? false)) {
+      autoSaved = await widget.controller.saveWallpaperToGallery(
+        current,
+        quality: quality,
+      );
+    }
     if (!mounted) return;
     setState(() => _isWorking = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           success
-              ? 'Applied "${current.title}" to $label'
+              ? (autoSaved
+                  ? 'Applied "${current.title}" to $label & saved to Pictures/HDWallpapers'
+                  : 'Applied "${current.title}" to $label')
               : 'Could not apply wallpaper on this device.',
         ),
         behavior: SnackBarBehavior.floating,
       ),
     );
   }
+
 
   void _showSetWallpaperSheet() {
     final current = _activeItem;
@@ -302,9 +323,15 @@ class _WallpaperDetailScreenState extends State<WallpaperDetailScreen> {
   Future<void> _handleSaveToGallery() async {
     final current = _activeItem;
     setState(() => _isWorking = true);
-    final success = await widget.controller.saveWallpaperToGallery(current);
+    final quality =
+        widget.settingsController?.downloadQuality ?? DownloadQuality.high;
+    final success = await widget.controller.saveWallpaperToGallery(
+      current,
+      quality: quality,
+    );
     if (!mounted) return;
     setState(() => _isWorking = false);
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -607,7 +634,7 @@ class _WallpaperDetailScreenState extends State<WallpaperDetailScreen> {
                                   Expanded(
                                     child: FilledButton.icon(
                                       style: FilledButton.styleFrom(
-                                        backgroundColor: const Color(0xFF6C63FF),
+                                        backgroundColor: Theme.of(context).colorScheme.primary,
                                         foregroundColor: Colors.white,
                                         padding: const EdgeInsets.symmetric(
                                           vertical: 13,
@@ -749,7 +776,7 @@ class _MockupModeChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF6C63FF) : Colors.transparent,
+          color: selected ? Theme.of(context).colorScheme.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(18),
         ),
         child: Text(

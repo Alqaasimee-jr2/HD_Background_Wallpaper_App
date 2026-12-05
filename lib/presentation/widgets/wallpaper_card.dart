@@ -1,4 +1,5 @@
-import 'dart:io';
+﻿import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../domain/models/wallpaper_item.dart';
 
@@ -61,9 +62,15 @@ class WallpaperImageView extends StatelessWidget {
           errorBuilder: (context, error, stackTrace) => _buildFallback(context),
         );
       case WallpaperSource.cloud:
+        final resolvedUrl = isThumbnail
+            ? item.path
+                .replaceAll(RegExp(r'w=\d+'), 'w=480')
+                .replaceAll(RegExp(r'q=\d+'), 'q=70')
+            : item.path;
         return Image.network(
-          item.path,
+          resolvedUrl,
           fit: fit,
+          cacheWidth: isThumbnail ? 480 : null,
           gaplessPlayback: true,
           loadingBuilder: (context, child, loadingProgress) {
             if (loadingProgress == null) return child;
@@ -87,6 +94,9 @@ class WallpaperImageView extends StatelessWidget {
           errorBuilder: (context, error, stackTrace) => _buildFallback(context),
         );
       case WallpaperSource.gallery:
+        if (kIsWeb) {
+          return _buildFallback(context);
+        }
         return Image.file(
           File(item.path),
           fit: fit,
@@ -97,6 +107,7 @@ class WallpaperImageView extends StatelessWidget {
     }
   }
 }
+
 
 class WallpaperCard extends StatelessWidget {
   const WallpaperCard({

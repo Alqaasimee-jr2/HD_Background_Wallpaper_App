@@ -10,27 +10,27 @@ void main() {
   group('WallpaperCatalogService unit tests', () {
     test('categorizeFileName classifies all 9 offline categories accurately', () {
       expect(
-        WallpaperCatalogService.categorizeFileName('game22.jpg'),
+        WallpaperCatalogService.categorizeFileName('game__Gaming_Battle_Arena_085.jpg'),
         WallpaperCatalogService.catGame,
       );
       expect(
-        WallpaperCatalogService.categorizeFileName('waterfall anime.jpg'),
+        WallpaperCatalogService.categorizeFileName('anime__Anime_Cascading_Waterfall_Falls_200.jpg'),
         WallpaperCatalogService.catAnime,
       );
       expect(
-        WallpaperCatalogService.categorizeFileName('ds2.jpeg'),
+        WallpaperCatalogService.categorizeFileName('anime__Demon_Slayer_Flame_Breathing_166.jpeg'),
         WallpaperCatalogService.catAnime,
       );
       expect(
-        WallpaperCatalogService.categorizeFileName('nature_bg.jpg'),
+        WallpaperCatalogService.categorizeFileName('nature__Scenic_Wild_Landscape_087.jpg'),
         WallpaperCatalogService.catNature,
       );
       expect(
-        WallpaperCatalogService.categorizeFileName('abstract splash.jpg'),
+        WallpaperCatalogService.categorizeFileName('abstract__Abstract_Fluid_Splashes_075.jpg'),
         WallpaperCatalogService.catAbstract,
       );
       expect(
-        WallpaperCatalogService.categorizeFileName('black halo.jpg'),
+        WallpaperCatalogService.categorizeFileName('black__Black_Luminescent_Halo_101.jpg'),
         WallpaperCatalogService.catBlack,
       );
       expect(
@@ -46,12 +46,16 @@ void main() {
         WallpaperCatalogService.catSciFiCars,
       );
       expect(
-        WallpaperCatalogService.categorizeFileName('Feels bg.jpg'),
+        WallpaperCatalogService.categorizeFileName('random__Muted_Atmospheric_Sky_058.jpg'),
         WallpaperCatalogService.catRandom,
       );
       expect(
         WallpaperCatalogService.formatDisplayName('anime__Sukuna_Crimson_Shrine_001.jpg'),
         'Sukuna Crimson Shrine',
+      );
+      expect(
+        WallpaperCatalogService.formatDisplayName('game__Gaming_Battle_Arena_085.jpg'),
+        'Gaming Battle Arena',
       );
     });
 
@@ -63,15 +67,15 @@ void main() {
       expect(offline.length, 900);
       expect(cloud.length, greaterThanOrEqualTo(16));
       expect(
-        offline.any((w) => w.fileName == 'game22.jpg'),
+        offline.any((w) => w.fileName == 'game__Gaming_Battle_Arena_085.jpg'),
         isTrue,
       );
       expect(
-        offline.any((w) => w.fileName == 'waterfall anime.jpg'),
+        offline.any((w) => w.fileName == 'anime__Anime_Cascading_Waterfall_Falls_200.jpg'),
         isTrue,
       );
       expect(
-        offline.any((w) => w.fileName == 'ds2.jpeg'),
+        offline.any((w) => w.fileName == 'anime__Demon_Slayer_Flame_Breathing_166.jpeg'),
         isTrue,
       );
     });

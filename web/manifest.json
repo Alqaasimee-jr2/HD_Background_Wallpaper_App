@@ -1,11 +1,11 @@
 {
-    "name": "hd_background_wallpaper",
-    "short_name": "hd_background_wallpaper",
+    "name": "N3R- WALLPAPERS",
+    "short_name": "N3R- WALLPAPERS",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#06080D",
+    "theme_color": "#06080D",
+    "description": "N3R- WALLPAPERS • Ultra HD, 4K & Cloud Wallpapers Studio",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

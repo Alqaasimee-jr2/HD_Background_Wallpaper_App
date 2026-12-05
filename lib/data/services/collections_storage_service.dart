@@ -1,10 +1,10 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../domain/models/custom_collection.dart';
 
 class CollectionsStorageService {
-  static const String _keyFavorites = 'favorites_set_v2';
-  static const String _keyCollections = 'custom_collections_v2';
+  static const String _keyFavorites = 'favorites_set_v3';
+  static const String _keyCollections = 'custom_collections_v3';
   static const String _keyGalleryPaths = 'gallery_paths_v2';
 
   Future<Set<String>> loadFavorites() async {
@@ -26,16 +26,16 @@ class CollectionsStorageService {
         CustomCollection(
           name: 'AMOLED Setup',
           wallpaperIds: <String>[
-            'assets/wallpapers/black bg wallpaper.jpg',
-            'assets/wallpapers/black halo.jpg',
+            'assets/wallpapers/black__Pitch_Black_Textured_Canvas_100.jpg',
+            'assets/wallpapers/black__Black_Luminescent_Halo_101.jpg',
           ],
           createdAt: DateTime(2026, 10, 12),
         ),
         CustomCollection(
           name: 'Lock Screen Picks',
           wallpaperIds: <String>[
-            'assets/wallpapers/nature_bg.jpg',
-            'assets/wallpapers/anime boy.jpg',
+            'assets/wallpapers/nature__Scenic_Wild_Landscape_087.jpg',
+            'assets/wallpapers/anime__Anime_Boy_Sunset_Horizon_137.jpg',
           ],
           createdAt: DateTime(2026, 10, 12),
         ),

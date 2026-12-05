@@ -1,4 +1,4 @@
-enum WallpaperSource {
+﻿enum WallpaperSource {
   asset,
   cloud,
   gallery,

@@ -1,4 +1,4 @@
-class CustomCollection {
+﻿class CustomCollection {
   const CustomCollection({
     required this.name,
     required this.wallpaperIds,

@@ -1,4 +1,4 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../data/services/collections_storage_service.dart';
@@ -6,6 +6,7 @@ import '../../data/services/native_wallpaper_bridge.dart';
 import '../../data/services/wallpaper_catalog_service.dart';
 import '../../domain/models/custom_collection.dart';
 import '../../domain/models/wallpaper_item.dart';
+import '../../domain/models/wallpaper_settings_models.dart';
 
 class WallpaperController extends ChangeNotifier {
   WallpaperController({
@@ -383,11 +384,23 @@ class WallpaperController extends ChangeNotifier {
     return _galleryWallpapers.firstWhere((e) => e.path == filePath);
   }
 
-  Future<bool> applyWallpaper(WallpaperItem item, String target) {
-    return _nativeBridge.setWallpaper(item: item, target: target);
+  Future<bool> applyWallpaper(
+    WallpaperItem item,
+    String target, {
+    DownloadQuality quality = DownloadQuality.high,
+  }) {
+    return _nativeBridge.setWallpaper(
+      item: item,
+      target: target,
+      quality: quality,
+    );
   }
 
-  Future<bool> saveWallpaperToGallery(WallpaperItem item) {
-    return _nativeBridge.saveToGallery(item);
+  Future<bool> saveWallpaperToGallery(
+    WallpaperItem item, {
+    DownloadQuality quality = DownloadQuality.high,
+  }) {
+    return _nativeBridge.saveToGallery(item, quality: quality);
   }
 }
+
